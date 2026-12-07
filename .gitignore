@@ -12,6 +12,17 @@ captures/
 # IDE
 .idea/
 *.iml
+xcuserdata/
+*.xcuserstate
+*.xcresult
+
+# iOS 本地构建产物
+ios/build-sim*/
+ios/DerivedData/
+.swiftpm/
+
+# 服务端打包产物
+server/dist/
 
 # Python
 __pycache__/

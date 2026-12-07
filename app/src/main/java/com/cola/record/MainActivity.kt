@@ -46,6 +46,7 @@ import com.cola.record.data.MainViewModel
 import com.cola.record.ui.ColaTheme
 import com.cola.record.ui.LinksScreen
 import com.cola.record.ui.MedsScreen
+import com.cola.record.ui.PlacesScreen
 import com.cola.record.ui.ReviewScreen
 import com.cola.record.ui.SettingsScreen
 import com.cola.record.ui.TodayScreen
@@ -125,8 +126,13 @@ private fun MainScaffold(vm: MainViewModel) {
                 }
                 composable("review") { ReviewScreen(vm = vm) }
                 composable("links") { LinksScreen(vm = vm) }
+                composable("places") {
+                    PlacesScreen(vm = vm, onBack = { navController.popBackStack() })
+                }
                 composable("meds") { MedsScreen(vm = vm) }
-                composable("settings") { SettingsScreen(vm = vm) }
+                composable("settings") {
+                    SettingsScreen(vm = vm, onOpenPlaces = { navigateTo("places") })
+                }
             }
         }
     }

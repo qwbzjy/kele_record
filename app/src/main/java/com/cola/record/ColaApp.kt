@@ -25,10 +25,31 @@ private val MIGRATION_1_2 = object : Migration(1, 2) {
     }
 }
 
+private val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `place` (" +
+                "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`name` TEXT NOT NULL, " +
+                "`category` TEXT NOT NULL, " +
+                "`address` TEXT NOT NULL, " +
+                "`distance` TEXT NOT NULL, " +
+                "`ageRange` TEXT NOT NULL, " +
+                "`fee` TEXT NOT NULL, " +
+                "`openHours` TEXT NOT NULL, " +
+                "`facilities` TEXT NOT NULL, " +
+                "`rating` INTEGER NOT NULL, " +
+                "`note` TEXT NOT NULL, " +
+                "`photos` TEXT NOT NULL, " +
+                "`createdAt` INTEGER NOT NULL)"
+        )
+    }
+}
+
 class ColaApp : Application() {
     val db: AppDatabase by lazy {
         Room.databaseBuilder(this, AppDatabase::class.java, "cola_record.db")
-            .addMigrations(MIGRATION_1_2)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
             .fallbackToDestructiveMigration()
             .build()
     }

@@ -77,6 +77,7 @@ fun TodayScreen(vm: MainViewModel, onOpenMeds: () -> Unit) {
     val kindergartens by vm.kindergartens.collectAsState()
     val games by vm.games.collectAsState()
     val books by vm.books.collectAsState()
+    val places by vm.places.collectAsState()
     val medCategories by vm.medCategories.collectAsState()
     val medLogs by vm.medLogs.collectAsState()
     val weekBaths by vm.weekBaths.collectAsState()
@@ -545,7 +546,8 @@ fun TodayScreen(vm: MainViewModel, onOpenMeds: () -> Unit) {
             onSave = { vm.saveOuting(it); sheet = null },
             onDelete = if (current.existing != null) {
                 { vm.deleteOuting(current.existing); sheet = null }
-            } else null
+            } else null,
+            places = places
         )
         is TodaySheet.MoodT -> MoodSheet(
             existing = current.existing,

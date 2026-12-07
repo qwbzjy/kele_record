@@ -226,14 +226,28 @@ interface LinkItemDao {
     @Insert suspend fun insertAll(list: List<LinkItem>)
 }
 
+@Dao
+interface PlaceDao {
+    @Query("SELECT * FROM place ORDER BY createdAt DESC, id DESC")
+    fun all(): Flow<List<Place>>
+    @Query("SELECT * FROM place ORDER BY createdAt DESC, id DESC")
+    suspend fun allOnce(): List<Place>
+    @Insert suspend fun insert(e: Place): Long
+    @Update suspend fun update(e: Place)
+    @Delete suspend fun delete(e: Place)
+    @Query("DELETE FROM place") suspend fun clear()
+    @Insert suspend fun insertAll(list: List<Place>)
+}
+
 @Database(
     entities = [
         NightSleep::class, Nap::class, Meal::class, Poop::class,
         MedCategory::class, MedLog::class, Exercise::class, Bath::class,
         Outing::class, Mood::class, Companionship::class, Kindergarten::class,
-        Game::class, MedicalReport::class, BookRecord::class, LinkItem::class
+        Game::class, MedicalReport::class, BookRecord::class, LinkItem::class,
+        Place::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -253,4 +267,5 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun medicalReportDao(): MedicalReportDao
     abstract fun bookDao(): BookDao
     abstract fun linkItemDao(): LinkItemDao
+    abstract fun placeDao(): PlaceDao
 }

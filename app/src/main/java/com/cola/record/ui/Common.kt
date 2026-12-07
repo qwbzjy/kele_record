@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -24,7 +25,12 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.gestures.snapping.SnapPosition
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -35,6 +41,7 @@ import androidx.compose.material.icons.filled.AddAPhoto
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -53,16 +60,18 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -223,22 +232,162 @@ fun DateNavBar(date: String, onDateChange: (String) -> Unit, modifier: Modifier 
 
 @Composable
 fun TimePickerDialog(initial: String, onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
-    val minutes = DateUtils.minutesOfTime(initial) ?: (8 * 60)
-    val state = rememberTimePickerState(
-        initialHour = minutes / 60,
-        initialMinute = minutes % 60,
-        is24Hour = true
-    )
+    // 为空时默认当前时间，大多数记录就是"刚刚发生"
+    val minutes = DateUtils.minutesOfTime(initial) ?: DateUtils.minutesOfTime(DateUtils.nowTime()) ?: (8 * 60)
+    var hour by remember { mutableIntStateOf(minutes / 60) }
+    var minute by remember { mutableIntStateOf(minutes % 60) }
     AlertDialog(
         onDismissRequest = onDismiss,
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("选择时间", modifier = Modifier.weight(1f))
+                TextButton(onClick = {
+                    val now = DateUtils.minutesOfTime(DateUtils.nowTime()) ?: return@TextButton
+                    hour = now / 60
+                    minute = now % 60
+                }) { Text("现在") }
+            }
+        },
         confirmButton = {
-            TextButton(onClick = {
-                onConfirm("%02d:%02d".format(state.hour, state.minute))
-            }) { Text("确定") }
+            TextButton(onClick = { onConfirm("%02d:%02d".format(hour, minute)) }) { Text("确定") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
-        text = { TimePicker(state = state) }
+        // 打开就是滚轮，直接上下滑动/甩动即可，无需点任何箭头
+        text = {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                WheelColumn(
+                    label = "时",
+                    value = hour,
+                    options = 0..23,
+                    modifier = Modifier.weight(1f)
+                ) { hour = it }
+                Text(":", style = MaterialTheme.typography.headlineLarge)
+                WheelColumn(
+                    label = "分",
+                    value = minute,
+                    options = 0..59,
+                    modifier = Modifier.weight(1f)
+                ) { minute = it }
+            }
+        }
     )
+}
+
+/**
+ * 真滚轮：LazyColumn + 吸附，手指上下滑、松手自动停在中间那格。
+ * 没有箭头按钮，也没有下拉菜单——打开就能滑。
+ */
+@Composable
+private fun WheelColumn(
+    label: String,
+    value: Int,
+    options: IntRange,
+    modifier: Modifier = Modifier,
+    step: Int = 1,
+    onSelect: (Int) -> Unit
+) {
+    val items = remember(options, step) {
+        if (step <= 1) options.toList() else options.filter { it % step == 0 }
+    }
+    val itemHeight = 40.dp
+    val visibleCount = 3
+    // 上下各留一格 padding，所以首项停在 offset 0 时它自己就在中间一行
+    val state = rememberLazyListState(
+        initialFirstVisibleItemIndex = items.indexOf(value).coerceAtLeast(0)
+    )
+    val fling = rememberSnapFlingBehavior(
+        lazyListState = state,
+        snapPosition = SnapPosition.Center
+    )
+    // 当前停在中间那一格的下标，滚动过程中高亮会跟着走
+    val centeredIndex by remember(state) {
+        derivedStateOf {
+            val info = state.layoutInfo
+            val centerY = info.viewportSize.height / 2
+            info.visibleItemsInfo.minByOrNull {
+                kotlin.math.abs((it.offset + it.size / 2) - centerY)
+            }?.index ?: -1
+        }
+    }
+
+    // 滚轮停下后，把中间那格回写（不依赖 firstVisibleItemIndex，直接按几何位置找）
+    LaunchedEffect(state, items) {
+        snapshotFlow { state.isScrollInProgress }
+            .collect { scrolling ->
+                if (!scrolling && state.layoutInfo.visibleItemsInfo.isNotEmpty()) {
+                    val option = items.getOrNull(centeredIndex)
+                    if (option != null && option != value) onSelect(option)
+                }
+            }
+    }
+    // 外部改值（比如点"现在"）时滚到中间。用 centeredIndex 比较，
+// 避免与"滚动结束后回写"互相拉扯（firstVisibleItemIndex 在吸附后可能是 target-1）。
+    LaunchedEffect(value, items) {
+        val target = items.indexOf(value)
+        if (target >= 0 && !state.isScrollInProgress && target != centeredIndex &&
+            state.layoutInfo.visibleItemsInfo.isNotEmpty()
+        ) {
+            state.scrollToItem(target)
+        }
+    }
+
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(itemHeight * visibleCount.toFloat())
+        ) {
+            // 先画中间高亮条，再画滚轮文字，文字不会被盖住
+            Box(
+                Modifier
+                    .align(Alignment.Center)
+                    .fillMaxWidth()
+                    .height(itemHeight)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f))
+            )
+            LazyColumn(
+                state = state,
+                flingBehavior = fling,
+                contentPadding = PaddingValues(vertical = itemHeight),
+                modifier = Modifier.fillMaxSize()
+            ) {
+                itemsIndexed(items) { index, option ->
+                    val selected = index == centeredIndex
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(itemHeight),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "%02d".format(option),
+                            style = if (selected) {
+                                MaterialTheme.typography.headlineSmall
+                            } else {
+                                MaterialTheme.typography.bodyMedium
+                            },
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                            color = if (selected) {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                            }
+                        )
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -292,7 +441,7 @@ fun DateField(
             onValueChange = {},
             readOnly = true,
             label = { Text(label) },
-            trailingIcon = { Icon(Icons.Filled.AccessTime, null) },
+            trailingIcon = { Icon(Icons.Filled.DateRange, null) },
             modifier = Modifier.fillMaxWidth()
         )
         Box(Modifier.matchParentSize().clickable { show = true })

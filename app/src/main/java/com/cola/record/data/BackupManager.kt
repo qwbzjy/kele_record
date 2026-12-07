@@ -37,13 +37,15 @@ data class BackupData(
     val games: List<Game> = emptyList(),
     val medicalReports: List<MedicalReport> = emptyList(),
     val books: List<BookRecord> = emptyList(),
-    val links: List<LinkItem> = emptyList()
+    val links: List<LinkItem> = emptyList(),
+    val places: List<Place> = emptyList()
 ) {
     val recordCount: Int
         get() = nightSleeps.size + naps.size + meals.size + poops.size +
             medCategories.size + medLogs.size + exercises.size + baths.size +
             outings.size + moods.size + companionships.size + kindergartens.size +
-            games.size + medicalReports.size + books.size + links.size
+            games.size + medicalReports.size + books.size + links.size +
+            places.size
 
     fun photoNames(): List<String> = buildList {
         poops.forEach { addAll(it.photos.toPhotoList()) }
@@ -52,6 +54,7 @@ data class BackupData(
         medicalReports.forEach { addAll(it.photos.toPhotoList()) }
         books.forEach { addAll(it.photos.toPhotoList()) }
         outings.forEach { addAll(it.photos.toPhotoList()) }
+        places.forEach { addAll(it.photos.toPhotoList()) }
     }.filter { PhotoStore.isValidName(it) }.distinct()
 }
 
@@ -94,7 +97,8 @@ object BackupManager {
             games = db.gameDao().allOnce(),
             medicalReports = db.medicalReportDao().allOnce(),
             books = db.bookDao().allOnce(),
-            links = db.linkItemDao().allOnce()
+            links = db.linkItemDao().allOnce(),
+            places = db.placeDao().allOnce()
         )
     }
 
@@ -236,6 +240,7 @@ object BackupManager {
         }
 
     private suspend fun clearAll(db: AppDatabase) {
+        db.placeDao().clear()
         db.medLogDao().clear()
         db.medCategoryDao().clear()
         db.nightSleepDao().clear()
@@ -271,6 +276,7 @@ object BackupManager {
         db.medicalReportDao().insertAll(data.medicalReports)
         db.bookDao().insertAll(data.books)
         db.linkItemDao().insertAll(data.links)
+        db.placeDao().insertAll(data.places)
     }
 
     private fun extractImages(zipFile: File, staging: File) {

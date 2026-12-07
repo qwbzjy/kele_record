@@ -119,6 +119,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val medCategories: StateFlow<List<MedCategory>> = db.medCategoryDao().all().state(emptyList())
     val medicalReports: StateFlow<List<MedicalReport>> = db.medicalReportDao().all().state(emptyList())
     val linkItems: StateFlow<List<LinkItem>> = db.linkItemDao().all().state(emptyList())
+    val places: StateFlow<List<Place>> = db.placeDao().all().state(emptyList())
 
     val allOutings: StateFlow<List<Outing>> = db.outingDao().all().state(emptyList())
 
@@ -303,6 +304,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun deleteLink(e: LinkItem) = write { db.linkItemDao().delete(e) }
+
+    // ---------- 周边游玩地 ----------
+    fun savePlace(e: Place) = write {
+        if (e.id == 0L) db.placeDao().insert(e.copy(createdAt = System.currentTimeMillis()))
+        else db.placeDao().update(e)
+    }
+
+    fun deletePlace(e: Place) = write { db.placeDao().delete(e) }
 
     // ---------- 备份 ----------
     val pendingImport = MutableStateFlow<ImportPreview?>(null)

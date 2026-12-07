@@ -222,6 +222,25 @@ data class LinkItem(
     val createdAt: Long = System.currentTimeMillis()
 )
 
+/** 周边游玩地（地点库），手动录入，供外出记录选填 */
+@Serializable
+@Entity(tableName = "place")
+data class Place(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String = "",
+    val category: String = "",          // 公园/商场/游乐场/水族馆/图书馆/亲子乐园/农场/其他
+    val address: String = "",           // 地址或大致位置
+    val distance: String = "",          // 距离 / 车程，自由填写
+    val ageRange: String = "",          // 适合年龄
+    val fee: String = "",               // 门票 / 消费
+    val openHours: String = "",         // 开放时间
+    val facilities: String = "",        // 设施：母婴室、停车场、餐厅…
+    val rating: Int = 0,                // 推荐指数 1-5
+    val note: String = "",
+    val photos: String = "",
+    val createdAt: Long = System.currentTimeMillis()
+)
+
 /** 照片列表辅助函数 */
 fun String.toPhotoList(): List<String> =
     split(",").map { it.trim() }.filter { it.isNotEmpty() }

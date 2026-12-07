@@ -1,0 +1,26 @@
+[Unit]
+Description=Cola Record sync service (direct, no reverse proxy)
+After=network.target
+
+[Service]
+Type=simple
+User=cola-sync
+Group=cola-sync
+WorkingDirectory=/opt/cola-sync
+EnvironmentFile=/etc/cola-sync.env
+# 直接对外监听；请用云安全组/ufw 限制来源端口，公网只放行 8000
+ExecStart=/opt/cola-sync/venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=30
+
+# 基本加固
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/cola-sync
+ReadOnlyPaths=/opt/cola-sync
+
+[Install]
+WantedBy=multi-user.target

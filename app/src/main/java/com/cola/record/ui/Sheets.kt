@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -30,6 +31,7 @@ import com.cola.record.data.Mood
 import com.cola.record.data.Nap
 import com.cola.record.data.NightSleep
 import com.cola.record.data.Outing
+import com.cola.record.data.Place
 import com.cola.record.data.Poop
 import com.cola.record.data.toPhotoList
 import com.cola.record.data.toPhotoString
@@ -401,7 +403,8 @@ fun OutingSheet(
     date: String,
     onDismiss: () -> Unit,
     onSave: (Outing) -> Unit,
-    onDelete: (() -> Unit)? = null
+    onDelete: (() -> Unit)? = null,
+    places: List<Place> = emptyList()
 ) {
     var place by remember { mutableStateOf(existing?.place ?: "") }
     var category by remember { mutableStateOf(existing?.category ?: "") }
@@ -436,6 +439,37 @@ fun OutingSheet(
             { place = it },
             placeholder = "如：XX公园、XX商场儿童乐园、XX水族馆"
         )
+        if (places.isNotEmpty()) {
+            Text(
+                "从游玩地库选择",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Row(
+                Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                places.forEach { p ->
+                    FilterChip(
+                        selected = place == p.name,
+                        onClick = {
+                            if (place == p.name) {
+                                place = ""
+                            } else {
+                                place = p.name
+                                val cat = p.category
+                                if (cat.isNotBlank() && listOf(
+                                        "公园", "商场", "游乐场", "水族馆",
+                                        "图书馆", "亲子乐园", "其他"
+                                    ).contains(cat)
+                                ) category = cat
+                            }
+                        },
+                        label = { Text(p.name) }
+                    )
+                }
+            }
+        }
         ChoiceChips(
             "地点类型",
             listOf("公园", "商场", "游乐场", "水族馆", "图书馆", "亲子乐园", "其他"),
