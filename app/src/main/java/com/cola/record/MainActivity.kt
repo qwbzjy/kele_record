@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.Bookmarks
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Medication
+import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Today
 import androidx.compose.material3.Icon
@@ -70,6 +71,7 @@ private val navItems = listOf(
     NavItem("today", "今日", Icons.Filled.Today),
     NavItem("review", "回顾", Icons.Filled.Insights),
     NavItem("links", "资料库", Icons.Filled.Bookmarks),
+    NavItem("places", "游玩地", Icons.Filled.Place),
     NavItem("meds", "药物", Icons.Filled.Medication),
     NavItem("settings", "我的", Icons.Filled.Settings)
 )
@@ -126,13 +128,9 @@ private fun MainScaffold(vm: MainViewModel) {
                 }
                 composable("review") { ReviewScreen(vm = vm) }
                 composable("links") { LinksScreen(vm = vm) }
-                composable("places") {
-                    PlacesScreen(vm = vm, onBack = { navController.popBackStack() })
-                }
+                composable("places") { PlacesScreen(vm = vm) }
                 composable("meds") { MedsScreen(vm = vm) }
-                composable("settings") {
-                    SettingsScreen(vm = vm, onOpenPlaces = { navigateTo("places") })
-                }
+                composable("settings") { SettingsScreen(vm = vm) }
             }
         }
     }

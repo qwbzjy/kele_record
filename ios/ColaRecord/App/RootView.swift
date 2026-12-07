@@ -1,13 +1,14 @@
 import SwiftUI
 
 enum AppTab: String, CaseIterable {
-    case today, review, links, meds, settings
+    case today, review, links, places, meds, settings
 
     var title: String {
         switch self {
         case .today: return "今日"
         case .review: return "回顾"
         case .links: return "资料库"
+        case .places: return "游玩地"
         case .meds: return "药物"
         case .settings: return "我的"
         }
@@ -18,6 +19,7 @@ enum AppTab: String, CaseIterable {
         case .today: return "calendar"
         case .review: return "chart.bar.xaxis"
         case .links: return "bookmark"
+        case .places: return "mappin.and.ellipse"
         case .meds: return "pills"
         case .settings: return "gearshape"
         }
@@ -85,6 +87,10 @@ struct RootView: View {
             LinksView()
                 .tabItem { Label(AppTab.links.title, systemImage: AppTab.links.icon) }
                 .tag(AppTab.links)
+
+            PlacesView()
+                .tabItem { Label(AppTab.places.title, systemImage: AppTab.places.icon) }
+                .tag(AppTab.places)
 
             MedsView()
                 .tabItem { Label(AppTab.meds.title, systemImage: AppTab.meds.icon) }

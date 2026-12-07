@@ -11,7 +11,6 @@ private struct PlaceTarget: Identifiable {
 struct PlacesView: View {
     @EnvironmentObject private var store: RecordStore
     @EnvironmentObject private var app: AppState
-    @Environment(\.dismiss) private var dismiss
 
     @State private var query = ""
     @State private var category = "全部"
@@ -40,60 +39,52 @@ struct PlacesView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            ZStack(alignment: .bottomTrailing) {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 10) {
-                        subtitle
-                        searchField
-                        filterRow
-                        if filtered.isEmpty {
-                            EmptyHint(
-                                places.isEmpty
-                                    ? "还没有录入游玩地。点右下角按钮添加第一个。"
-                                    : "没有符合条件的游玩地"
+        ZStack(alignment: .bottomTrailing) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) {
+                    header
+                    subtitle
+                    searchField
+                    filterRow
+                    if filtered.isEmpty {
+                        EmptyHint(
+                            places.isEmpty
+                                ? "还没有录入游玩地。点右下角按钮添加第一个。"
+                                : "没有符合条件的游玩地"
+                        )
+                    } else {
+                        ForEach(filtered) { place in
+                            PlaceCard(
+                                place: place,
+                                onEdit: {
+                                    guard writable() else { return }
+                                    target = PlaceTarget(place: place)
+                                },
+                                onDelete: {
+                                    guard writable() else { return }
+                                    deleting = place
+                                }
                             )
-                        } else {
-                            ForEach(filtered) { place in
-                                PlaceCard(
-                                    place: place,
-                                    onEdit: {
-                                        guard writable() else { return }
-                                        target = PlaceTarget(place: place)
-                                    },
-                                    onDelete: {
-                                        guard writable() else { return }
-                                        deleting = place
-                                    }
-                                )
-                            }
                         }
-                        Color.clear.frame(height: 72)
                     }
-                    .padding(16)
+                    Color.clear.frame(height: 72)
                 }
-                .background(Theme.background.ignoresSafeArea())
+                .padding(16)
+            }
+            .background(Theme.background.ignoresSafeArea())
 
-                Button {
-                    guard writable() else { return }
-                    target = PlaceTarget(place: nil)
-                } label: {
-                    Image(systemName: "plus")
-                        .font(.system(size: 22, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .frame(width: 56, height: 56)
-                        .background(Theme.primary, in: Circle())
-                        .shadow(color: Theme.primary.opacity(0.35), radius: 10, y: 4)
-                }
-                .padding(20)
+            Button {
+                guard writable() else { return }
+                target = PlaceTarget(place: nil)
+            } label: {
+                Image(systemName: "plus")
+                    .font(.system(size: 22, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 56, height: 56)
+                    .background(Theme.primary, in: Circle())
+                    .shadow(color: Theme.primary.opacity(0.35), radius: 10, y: 4)
             }
-            .navigationTitle("周边游玩地")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("关闭") { dismiss() }
-                }
-            }
+            .padding(20)
         }
         .sheet(item: $target) { item in
             PlaceSheet(place: item.place) { target = nil }
@@ -111,6 +102,14 @@ struct PlacesView: View {
             Button("取消", role: .cancel) { deleting = nil }
         } message: {
             Text("确定删除「\(deleting.map { $0.name.isEmpty ? "未命名地点" : $0.name } ?? "")」吗？")
+        }
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("周边游玩地")
+                .font(.title2.weight(.bold))
+            subtitle
         }
     }
 

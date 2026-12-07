@@ -43,7 +43,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 @Composable
-fun SettingsScreen(vm: MainViewModel, onOpenPlaces: (() -> Unit)? = null) {
+fun SettingsScreen(vm: MainViewModel) {
     val context = LocalContext.current
     val busy by vm.busy.collectAsState()
     val pending by vm.pendingImport.collectAsState()
@@ -128,21 +128,6 @@ fun SettingsScreen(vm: MainViewModel, onOpenPlaces: (() -> Unit)? = null) {
         }
 
         item { CloudSyncSection(vm) }
-
-        if (onOpenPlaces != null) {
-            item {
-                SectionCard(emoji = "🗺️", title = "周边游玩地") {
-                    Text(
-                        "手动录入附近适合带宝宝去玩的地方：地址、距离、门票、设施和照片。",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    OutlinedButton(onClick = onOpenPlaces, modifier = Modifier.fillMaxWidth()) {
-                        Text("管理游玩地")
-                    }
-                }
-            }
-        }
 
         item {
             SectionCard(emoji = "📦", title = "本机数据") {

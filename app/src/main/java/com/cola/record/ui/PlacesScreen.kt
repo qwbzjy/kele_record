@@ -21,7 +21,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -56,7 +55,7 @@ import com.cola.record.data.toPhotoString
 val placeCategories = listOf("公园", "商场", "游乐场", "水族馆", "图书馆", "亲子乐园", "农场", "其他")
 
 @Composable
-fun PlacesScreen(vm: MainViewModel, onBack: (() -> Unit)? = null) {
+fun PlacesScreen(vm: MainViewModel) {
     val places by vm.places.collectAsState()
     val syncConfig by vm.syncConfig.collectAsState()
     val readOnly = !syncConfig.isPrimary
@@ -86,19 +85,11 @@ fun PlacesScreen(vm: MainViewModel, onBack: (() -> Unit)? = null) {
         ) {
             item {
                 Column {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (onBack != null) {
-                            IconButton(onClick = onBack) {
-                                Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回")
-                            }
-                            Spacer(Modifier.width(4.dp))
-                        }
-                        Text(
-                            "周边游玩地",
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
+                    Text(
+                        "周边游玩地",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold
+                    )
                     Text(
                         if (places.isEmpty()) "手动录入带宝宝常去或想去的地方，记录时可直接选用"
                         else "共 ${places.size} 个地点，录入外出活动时可一键选用",

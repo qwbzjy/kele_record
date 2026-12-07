@@ -47,7 +47,7 @@ xcodebuild -project ios/ColaRecord.xcodeproj \
 ## 数据与云同步
 
 - 备份 zip 与安卓互通：`data.json` + `images/<name>`，可直接互相导入。
-- 周边游玩地（`places`）与安卓同表同字段；入口在「我的 → 周边游玩地」，录入外出活动时可一键选用地点。
+- 周边游玩地（`places`）与安卓同表同字段；底部导航「游玩地」页管理，录入外出活动时可一键选用地点。
 - 云同步沿用同一套 FastAPI 服务与协议；iPhone 默认也认为自己是主设备，首次上传若云端已有主设备会收到 403 并自动切换为只读。
 - 服务器设置、Token、设备 ID 都在「我的 → 云端同步」里。
 - `Info.plist` 目前允许明文 HTTP（`NSAllowsArbitraryLoads`），与安卓阶段一致；后续上 HTTPS 后可以去掉。

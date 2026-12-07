@@ -19,7 +19,6 @@ struct SettingsView: View {
     @State private var pendingURL: URL?
     @State private var showConfirmImport = false
     @State private var showClearConfirm = false
-    @State private var showPlaces = false
     @State private var photoBytes: Int64 = 0
 
     var body: some View {
@@ -28,7 +27,6 @@ struct SettingsView: View {
                 header
                 backupCard
                 CloudSyncSection()
-                placesCard
                 storageCard
                 aboutCard
                 tipsCard
@@ -52,11 +50,6 @@ struct SettingsView: View {
         }
         .sheet(item: $sharedFile) { file in
             ShareSheet(items: [file.url])
-        }
-        .sheet(isPresented: $showPlaces) {
-            PlacesView()
-                .environmentObject(store)
-                .environmentObject(app)
         }
         .alert("确认导入备份？", isPresented: $showConfirmImport) {
             Button("覆盖导入", role: .destructive) { applyImport() }
@@ -105,18 +98,6 @@ struct SettingsView: View {
                     ProgressView()
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-            }
-        }
-    }
-
-    private var placesCard: some View {
-        SectionCard(emoji: "🗺️", title: "周边游玩地") {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("手动录入附近适合带宝宝去玩的地方：地址、距离、门票、设施和照片。录入外出活动时可直接选用。")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Button("管理游玩地") { showPlaces = true }
-                    .buttonStyle(.bordered)
             }
         }
     }
